@@ -1,6 +1,2 @@
-*.jpg
-*.zip
-*.txt
-*.pgm
-*.xcf
-motion-doc-4.4/*
+.env
+admin-password
