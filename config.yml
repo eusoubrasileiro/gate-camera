@@ -13,7 +13,7 @@ detectors:
     num_cores: 0
 
 model:
-  path: frigate-fp16-yolov9-s
+  path: frigate-fp16-yolov9-m   # found the visitor at night twice as often as -s
   model_type: yolo-generic
   width: 320
   height: 320
@@ -54,6 +54,10 @@ snapshots:
 
 objects:
   track: [person, car, motorcycle]
+  filters:
+    person:           # a visitor outside the gate at night scores low
+      min_score: 0.4
+      threshold: 0.55
 
 cameras:
   gate:
@@ -70,12 +74,12 @@ cameras:
         Portão: gate_phone
     detect:
       enabled: true
-      width: 1280
-      height: 720
+      width: 1600
+      height: 900
       fps: 5
     motion:
-      threshold: 40
-      contour_area: 30
+      threshold: 30
+      contour_area: 15
       mask:
         trees_top:
           friendly_name: Trees and sky
@@ -90,12 +94,12 @@ cameras:
           friendly_name: Clock
           coordinates: 0,0,0.27,0,0.27,0.085,0,0.085
     zones:
-      # The gate, one step outside it, and the driveway. Three seconds inside
+      # The gate, two steps outside it (at night the legs are dark, so the box ends higher), and the driveway. A second inside
       # filters people and cars that only pass along the street.
       gate_area:
         friendly_name: Portão
-        coordinates: 0.41,0.45,0.68,0.45,0.63,0.56,0.61,1,0.21,1,0.41,0.56
-        loitering_time: 3
+        coordinates: 0.46,0.375,0.68,0.375,0.68,0.5,0.63,0.56,0.61,1,0.21,1,0.41,0.56
+        loitering_time: 1
         objects: [person, car, motorcycle]
     review:
       alerts:
