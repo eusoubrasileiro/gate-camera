@@ -21,6 +21,7 @@ NAMES = {"person": "Pessoa", "car": "Carro", "motorcycle": "Moto"}
 class Gate:
     def __init__(self):
         self.done = None  # alert id -> a person was already in it. None until the first answer
+        self.first = {}  # alert id -> when it was first read here
         self.last = float("-inf")  # when the last notice went out
         self.last_person = False
 
@@ -31,12 +32,15 @@ class Gate:
             self.done = seen
             return None
         self.done = {i: p for i, p in self.done.items() if i in seen}
+        self.first = {i: self.first.get(i, now) for i in seen}
         for alert in sorted(alerts, key=lambda a: a["start_time"]):
             person = seen[alert["id"]]
             if not labels(alert) or self.done.get(alert["id"], None) in (True, person):
                 continue
             quiet = now - self.last < QUIET and (self.last_person or not person)
-            if quiet or (alert["id"] not in self.done and now - alert["start_time"] > STALE):
+            # Not start_time: it is when the person was first seen, maybe minutes before reaching the gate.
+            late = now - min(self.first[alert["id"]], alert.get("end_time") or now) > STALE
+            if quiet or (alert["id"] not in self.done and late):
                 self.done[alert["id"]] = person
                 continue
             return alert
@@ -53,10 +57,10 @@ def labels(alert):
     return [name for name in NAMES if name in found]
 
 
-def notice(alert, topic):
+def notice(alert, topic, now):
     what = " e ".join(NAMES[name] for name in labels(alert)).capitalize()
     person = "person" in labels(alert)
-    at = time.strftime("%H:%M", time.localtime(alert["start_time"]))
+    at = time.strftime("%H:%M", time.localtime(now))
     return {
         "topic": topic,
         "title": f"{what} no portão",
@@ -89,7 +93,7 @@ def main():
             now = time.time()
             alert = gate.pick(fetch(now), now)
             if alert:
-                send(notice(alert, topic))
+                send(notice(alert, topic, now))
                 gate.told(alert, now)
                 print("sent:", ", ".join(labels(alert)), alert["id"], f"{time.time() - alert['start_time']:.1f}s after it started")
             problem = None

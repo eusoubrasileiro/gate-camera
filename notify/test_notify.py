@@ -47,10 +47,16 @@ class Notices(unittest.TestCase):
         a = alert("a", 1000, "person")
         self.assertEqual(self.gate.pick([a], 1001)["id"], "a")  # sending failed: told() was not called
         self.assertEqual(self.gate.pick([a], 1100)["id"], "a")
-        self.assertIsNone(self.gate.pick([a], 1121))
+        self.assertIsNone(self.gate.pick([a], 1122))
+
+    def test_long_in_the_yard_before_reaching_the_gate_is_told(self):
+        self.assertEqual(self.told(1600, alert("a", 1000, "person")), "a")
+
+    def test_alert_that_ended_long_ago_is_old_news(self):
+        self.assertIsNone(self.told(1600, {**alert("a", 1000, "person"), "end_time": 1010}))
 
     def test_text_has_link_and_recording(self):
-        m = n.notice(alert("x-1", 1000, "car", "person-verified"), "t")
+        m = n.notice(alert("x-1", 1000, "car", "person-verified"), "t", 1000)
         self.assertEqual((m["title"], m["click"], m["priority"]), ("Pessoa e carro no portão", "http://portao.lan", 4))
         self.assertTrue(m["actions"][1]["url"].endswith("/review?id=x-1"))
 
