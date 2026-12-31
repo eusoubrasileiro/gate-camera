@@ -93,6 +93,13 @@ cameras:
         clock:
           friendly_name: Clock
           coordinates: 0,0,0.27,0,0.27,0.085,0,0.085
+    objects:
+      filters:
+        person:
+          mask:
+            shed:
+              friendly_name: Shed taken for a person
+              coordinates: 0.24,0.44,0.31,0.44,0.31,0.56,0.24,0.56
     zones:
       # The gate, two steps outside it (at night the legs are dark, so the box ends higher), and the driveway. A second inside
       # filters people and cars that only pass along the street.

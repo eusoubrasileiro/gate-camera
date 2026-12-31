@@ -1,0 +1,2 @@
+# Read by the infra repository's hosts/watchdog/check.sh: URL, expected answer, name in the phone message.
+http://192.168.0.35/health 200 Portao

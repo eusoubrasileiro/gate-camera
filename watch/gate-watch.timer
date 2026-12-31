@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the gate camera page every minute
+
+[Timer]
+OnBootSec=1min
+OnCalendar=*-*-* *:*:30
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Warn the phone when the gate camera page is down
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Own folder, own ntfy topic, and no AmiticIA settings: this never opens a GitHub issue there.
+Environment=UPTIME_DIR=%h/uptime-gate UPTIME_ENV=/dev/null
+ExecStart=%h/amiticia/infra/hosts/watchdog/check.sh
+TimeoutStartSec=5min
