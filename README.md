@@ -3,7 +3,7 @@
 Live view of the gate for the family, on any phone in the house, plus recordings of who came by.
 We have no doorbell: when someone honks or shouts, open the page and look.
 
-- **Watch:** `http://192.168.0.35` on the home Wi-Fi. It opens on the live picture; the login lasts 30 days.
+- **Watch:** `http://portao.lan` on the home Wi-Fi (a name set on the router for 192.168.0.35). It opens on the live picture; the login lasts 30 days.
 - **Alerts:** the Android app [Phylax](https://github.com/sfortis/phylax), with the same address and login.
 - **Recordings:** motion for 7 days; people, cars and motorcycles for 30 days.
 
