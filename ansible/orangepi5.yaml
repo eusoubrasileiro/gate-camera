@@ -1,5 +1,0 @@
----
-- name: Install Motion NVR Server
-  hosts: orangepi5
-  roles:
-    - orangepi5

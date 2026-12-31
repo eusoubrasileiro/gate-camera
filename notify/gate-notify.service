@@ -1,0 +1,18 @@
+[Unit]
+Description=Tell the family that somebody is at the gate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# NTFY_TOPIC=...  (mode 600)
+EnvironmentFile=/etc/gate-notify.conf
+Environment=TZ=America/Sao_Paulo
+ExecStart=/usr/local/bin/gate-notify
+Restart=always
+RestartSec=10
+DynamicUser=yes
+ProtectHome=yes
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,0 @@
-all:
-  hosts:
-    orangepi5:
-      ansible_executable: /bin/bash
-      # size in GB of storage folder for motion media

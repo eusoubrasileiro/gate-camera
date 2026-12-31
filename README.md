@@ -1,35 +1,32 @@
-### Network Video Recorder System for Orangepi5
+# Gate camera
 
-- Dropped Jetson Nano hardware due issues on my board. Now using Orangepi5 with Armbian image (cli-server).  
-(hardware decoding by using rockchip mpp ffmpeg port by selecting 'software' decoders 'h264' and 'hevc'. [More here](https://github.com/Motion-Project/motion/discussions/1710#discussioncomment-10467237)
+Live view of the gate for the family, on any phone in the house, plus recordings of who came by.
+We have no doorbell: when someone honks or shouts, open the page and look.
 
-- Uses [Motion Project](https://github.com/Motion-Project/motion)
+- **Watch:** `http://portao.lan` on the home Wi-Fi (a name set on the router for 192.168.0.35). It opens on the live picture; the login lasts 30 days.
+- **Alerts:** the [ntfy](https://ntfy.sh) app says when a person, car or motorcycle is at the gate; tapping it opens the live picture. Text only, no pictures leave the house.
+- **Recordings:** motion for 7 days; people, cars and motorcycles for 30 days.
 
- - Due Yoosee Ip Cameras (what I have) [abuse of RTSP protocol](https://stackoverflow.com/q/66280861/1207193) I had to create a patch for ffmpeg/libavformat (`RTSP_lower_transport_TCP.patch` modifies rtsp.c and rtsp.h) and make connection using rtsp/tcp possible. Hence ffmpeg must be compiled from source. 
+[Frigate](https://frigate.video) runs on an Orange Pi 5, with its AI chip finding people and its video chip
+decoding. A small nginx in front sends the start page to the live camera. Nothing is reachable from the internet.
 
+| File | What it is |
+| --- | --- |
+| `compose.yml` | the two containers |
+| `config.yml` | camera, alert area, motion masks, how long recordings stay |
+| `front.conf` | start page goes to the live picture |
+| `notify/` | tells the phones that somebody is at the gate |
+| `recover/` | brings everything back after a power cut, every minute, and warns the phone |
+| `watch/` | a second machine warns the phone when the Orange Pi itself is dead |
+| `deploy.sh` | copies the files to the Orange Pi and restarts |
 
-### Motion Configuration Notes 
+The camera login goes in `/mnt/work/frigate/stack/.env` on the Orange Pi, never here.
+Docker there must not start before the disk: `RequiresMountsFor=/mnt/work` in a drop-in of `docker.service`.
 
-#### About *.conf files parameters
-________________________
+**Phone warnings** use [ntfy](https://ntfy.sh). The topic name is the only protection, so it stays out of here:
+`NTFY_TOPIC=...` in `/etc/gate-recover.conf` (power cuts) and `/etc/gate-notify.conf` (visitors) on the Orange Pi, and the bare name in `~/uptime-gate/topic` on the
+second machine (`watch/install.sh`), both mode 600. Test the recovery with `recover/tests/recover-test.sh`.
 
-#### `width`x`height`
+If the camera is moved, redraw `gate_area` and the masks in `config.yml`.
 
-- If motion complains the network camera is sending pictures in a different size. And that it's resizing the images.
-It is indeed resizing the image using swscale.lib from ffmpeg. Your width, heigh passed is wrong or not being parsed due some tipo.
-I was using `width=640` when correct is without `=`. Each camera must provide its width, height for low resolution outsite `camera_params`.
-For high resolution stream you can provide width, height on camera params.
-
-More details: motion uses `ffmpeg` (`libswscale/swscale.c`) `sws_getContext`  and `sws_scale` on `src/netcam_rtsp.c` for software resizing rtsp frames to provided `width`x`height`.
-
-________________________
-
-#### `capture_rate` and `frame_rate` from docs
-
-To avoid the decoding and disconnection errors, it is recommended that the FPS (`frame_rate`) of the camera be adjusted where possible (not possible for me).
-Generally, it is preferable to have the FPS (`frame_rate`) of the camera be *slightly lower than the `capture_rate`* of Motion. This allows for the decoder to perform better and reduce decoding errors. 
-
-________________________
-#### Comments '#'
-
-Don't comment on the same line of a parameter. It's not allowed!
+The earlier version of this repository, a recorder built on [Motion](https://motion-project.github.io), is in the git history.

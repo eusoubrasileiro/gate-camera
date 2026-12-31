@@ -1,0 +1,9 @@
+[Unit]
+Description=Bring the gate camera back after a power cut
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gate-recover
+TimeoutStartSec=15min
+# A read frozen on a dead disk cannot be killed: leave it behind and keep checking.
+KillMode=process

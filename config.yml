@@ -1,0 +1,114 @@
+mqtt:
+  enabled: false
+
+auth:
+  session_length: 2592000   # 30 days, so the family rarely logs in again
+
+tls:
+  enabled: false            # home network only; a self-signed certificate would warn on every phone
+
+detectors:
+  rknn:
+    type: rknn
+    num_cores: 0
+
+model:
+  path: frigate-fp16-yolov9-m   # found the visitor at night twice as often as -s
+  model_type: yolo-generic
+  width: 320
+  height: 320
+  input_tensor: nhwc
+  labelmap_path: /labelmap/coco-80.txt
+
+ffmpeg:
+  hwaccel_args: preset-rkmpp
+
+go2rtc:
+  preload:
+    gate_phone: video   # keeps the phone picture ready, so it opens at once
+  streams:
+    # One connection to the camera: its Wi-Fi link is long.
+    gate:
+      - rtsp://{FRIGATE_CAM_USER}:{FRIGATE_CAM_PASSWORD}@192.168.0.14:554/ch0_0.264
+    # H.264 for phones, made by the video chip.
+    gate_phone:
+      - "ffmpeg:gate#video=h264#hardware=rkmpp#width=1280"
+
+record:
+  enabled: true
+  motion:
+    days: 7
+  alerts:
+    pre_capture: 10
+    post_capture: 10
+    retain:
+      days: 30
+  detections:
+    retain:
+      days: 30
+
+snapshots:
+  enabled: true
+  retain:
+    default: 30
+
+objects:
+  track: [person, car, motorcycle]
+  filters:
+    person:           # a visitor outside the gate at night scores low
+      min_score: 0.4
+      threshold: 0.55
+
+cameras:
+  gate:
+    friendly_name: Portão
+    ffmpeg:
+      output_args:
+        record: preset-record-generic   # no audio: the camera sends silence
+      inputs:
+        - path: rtsp://127.0.0.1:8554/gate
+          input_args: preset-rtsp-restream
+          roles: [detect, record]
+    live:
+      streams:
+        Portão: gate_phone
+    detect:
+      enabled: true
+      width: 1600
+      height: 900
+      fps: 5
+    motion:
+      threshold: 30
+      contour_area: 15
+      mask:
+        trees_top:
+          friendly_name: Trees and sky
+          coordinates: 0,0,1,0,1,0.27,0,0.27
+        trees_right:
+          friendly_name: Bushes on the right
+          coordinates: 0.69,0.27,1,0.27,1,1,0.63,1,0.64,0.56
+        trees_left:
+          friendly_name: Bushes on the left
+          coordinates: 0,0.27,0.33,0.27,0.33,0.52,0,0.78
+        clock:
+          friendly_name: Clock
+          coordinates: 0,0,0.27,0,0.27,0.085,0,0.085
+    objects:
+      filters:
+        person:
+          mask:
+            shed:
+              friendly_name: Shed taken for a person
+              coordinates: 0.24,0.44,0.31,0.44,0.31,0.56,0.24,0.56
+    zones:
+      # The gate, two steps outside it (at night the legs are dark, so the box ends higher), and the driveway. A second inside
+      # filters people and cars that only pass along the street.
+      gate_area:
+        friendly_name: Portão
+        coordinates: 0.46,0.375,0.68,0.375,0.68,0.5,0.63,0.56,0.61,1,0.21,1,0.41,0.56
+        loitering_time: 1
+        objects: [person, car, motorcycle]
+    review:
+      alerts:
+        labels: [person, car, motorcycle]
+        required_zones: [gate_area]
