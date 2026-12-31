@@ -101,14 +101,20 @@ cameras:
               friendly_name: Shed taken for a person
               coordinates: 0.24,0.44,0.31,0.44,0.31,0.56,0.24,0.56
     zones:
-      # The gate, two steps outside it (at night the legs are dark, so the box ends higher), and the driveway. A second inside
-      # filters people and cars that only pass along the street.
+      # People: the gate, two steps outside it (at night the legs are dark, so the box ends higher), and the
+      # first half of the driveway. Nearer the camera only the family walks, and shadows pass for people.
       gate_area:
         friendly_name: Portão
-        coordinates: 0.46,0.375,0.68,0.375,0.68,0.5,0.63,0.56,0.61,1,0.21,1,0.41,0.56
+        coordinates: 0.46,0.375,0.68,0.375,0.68,0.5,0.63,0.56,0.62,0.75,0.32,0.75,0.41,0.56
         loitering_time: 1
-        objects: [person, car, motorcycle]
+        objects: [person]
+      # Vehicles: lower and longer. On 30-31/12/2026 passing cars stayed 3.1 s at most here, arrivals 5.6 s at least.
+      gate_vehicle:
+        friendly_name: Veículo no portão
+        coordinates: 0.46,0.395,0.68,0.395,0.68,0.5,0.63,0.56,0.62,0.75,0.32,0.75,0.41,0.56
+        loitering_time: 4
+        objects: [car, motorcycle]
     review:
       alerts:
         labels: [person, car, motorcycle]
-        required_zones: [gate_area]
+        required_zones: [gate_area, gate_vehicle]
