@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Runs on the Orange Pi (see run.sh): plays each recording, in real time, through a second Frigate that has
-the settings under test, and writes when the first alert came. The live camera keeps working meanwhile."""
+the settings under test, and writes when the phone would get the first notice. The live camera keeps working meanwhile."""
+import importlib.util
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -12,7 +14,15 @@ import urllib.request
 BASE = pathlib.Path("/mnt/work/frigate/eval")
 LEAD = 30  # seconds of still picture at the start of each padded recording, while Frigate starts
 PAIR = 1  # recordings at once: with 2, the AI chip skipped frames that it does not skip live
+NOON, MIDNIGHT = 1798815600, 1798858800  # by the name of the recording: notices have a day and a night rule
 API = "http://127.0.0.1:5001/api"
+
+
+spec = importlib.util.spec_from_file_location("notify", BASE / "gate-notify.py")
+notify = importlib.util.module_from_spec(spec)
+os.environ["TZ"] = "America/Sao_Paulo"
+time.tzset()
+spec.loader.exec_module(notify)
 
 
 def get(path):
@@ -45,7 +55,7 @@ def stop():
     subprocess.run(["sudo", "docker", "rm", "-f", "frigate-eval"], capture_output=True)
 
 
-def play(names, image):
+def play(names, image, again=True):
     stop()
     config = BASE / "run"
     subprocess.run(["sudo", "rm", "-rf", str(config)], check=True)
@@ -60,7 +70,7 @@ def play(names, image):
          "--tmpfs=/tmp/cache:size=300m", "--tmpfs=/media/frigate:size=600m", "-e", "TZ=America/Sao_Paulo",
          "-e", "FRIGATE_CAM_USER=x", "-e", "FRIGATE_CAM_PASSWORD=x", "-p", "127.0.0.1:5001:5000", image],
         check=True, stdout=subprocess.DEVNULL)
-    begun, alerts, seen, skipped, limit = {}, {}, set(), 0, time.time() + 90
+    begun, alerts, skipped, limit = {}, {}, 0, time.time() + 90
     end = None
     while time.time() < (end or limit):
         time.sleep(1)
@@ -73,15 +83,19 @@ def play(names, image):
                 skipped = max(skipped, cameras[name]["skipped_fps"])
             if len(begun) == len(names) and not end:
                 end = max(begun[n] + length(n) for n in names)
-            for review in get("/review?limit=100"):
-                seen.add(review["camera"])
-                if review["severity"] == "alert" and review["camera"] in begun:
+            for review in notify.fetch(now, API):
+                if review["camera"] in begun:
                     name = review["camera"]
+                    if not notify.labels(review, NOON if name.startswith("day") else MIDNIGHT):
+                        continue
                     alerts.setdefault(name, round(max(0, now - begun[name] - LEAD)))
         except (OSError, ValueError, KeyError):
             continue
     missing = set(names) - set(begun)
     stop()
+    if missing and again:
+        print("did not play, once more:", missing, file=sys.stderr, flush=True)
+        return play(names, image, again=False)
     if missing:
         sys.exit(f"did not play: {missing}")
     return {n: alerts.get(n) for n in names}, skipped

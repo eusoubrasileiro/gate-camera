@@ -108,6 +108,13 @@ cameras:
         coordinates: 0.46,0.375,0.68,0.375,0.68,0.5,0.63,0.56,0.62,0.75,0.32,0.75,0.41,0.56
         loitering_time: 1
         objects: [person]
+      # The same without the other side of the street, where feet are at 0.400 at most. By day gate-notify.py tells
+      # about a person only from here. At night it would miss people on our sidewalk, so gate_area is enough then.
+      our_side:
+        friendly_name: Nossa calçada
+        coordinates: 0.46,0.405,0.68,0.405,0.68,0.5,0.63,0.56,0.62,0.75,0.32,0.75,0.41,0.56
+        loitering_time: 1
+        objects: [person]
       # Vehicles: lower and longer. On 30-31/12/2026 passing cars stayed 3.1 s at most here, arrivals 5.6 s at least.
       gate_vehicle:
         friendly_name: Veículo no portão

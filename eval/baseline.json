@@ -1,18 +1,21 @@
 {
- "config_sha256": "3b480c7cb0331e74d8c89e491425fb8d60beda10343685719821eaa24c7eee57",
+ "settings_sha256": "bdbdeba89e4b09d4c22b912ca974cbad63dfbbc0ba4de68976c3452281c05a37",
  "seconds": {
-  "day-person-arrives": 13,
-  "day-car-arrives": 48,
+  "day-person-arrives": 8,
+  "day-car-arrives": 44,
   "day-shadow": null,
   "day-shed": null,
   "day-car-passes": null,
   "day-car-passes-2": null,
-  "day-person-at-gate": 12,
-  "day-car-stops": 25,
+  "day-motorcycle": 12,
+  "day-across-street": null,
+  "day-across-street-2": null,
+  "day-person-at-gate": null,
+  "day-car-stops": 19,
   "night-car-pauses": null,
-  "night-person-dark": 12,
-  "night-outside-dark": 6,
-  "night-outside-lit": 25,
+  "night-person-dark": 7,
+  "night-outside-dark": 5,
+  "night-outside-lit": 73,
   "night-car-passes": null
  }
 }

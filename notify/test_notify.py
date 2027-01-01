@@ -1,6 +1,8 @@
 """python3 notify/test_notify.py"""
 import importlib.util
+import os
 import pathlib
+import time
 import unittest
 
 spec = importlib.util.spec_from_file_location("n", pathlib.Path(__file__).with_name("gate-notify.py"))
@@ -8,8 +10,13 @@ n = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(n)
 
 
-def alert(i, start, *objects):
-    return {"id": i, "start_time": start, "data": {"objects": list(objects)}}
+os.environ["TZ"] = "America/Sao_Paulo"
+time.tzset()
+NOON = 1798815600  # 1/1/2027 12:00; the small numbers in the other tests are at night
+
+
+def alert(i, start, *objects, zones=("gate_area", "our_side", "gate_vehicle")):
+    return {"id": i, "start_time": start, "seen": [(o, list(zones)) for o in objects]}
 
 
 class Notices(unittest.TestCase):
@@ -55,8 +62,20 @@ class Notices(unittest.TestCase):
     def test_alert_that_ended_long_ago_is_old_news(self):
         self.assertIsNone(self.told(1600, {**alert("a", 1000, "person"), "end_time": 1010}))
 
+    def test_across_the_street_is_told_only_at_night(self):
+        self.assertIsNone(self.told(NOON, alert("a", NOON - 1, "person", zones=["gate_area"])))
+        self.assertEqual(self.told(NOON + 43200, alert("b", NOON + 43199, "person", zones=["gate_area"])), "b")
+
+    def test_crossing_the_street_after_a_long_wait_is_told(self):
+        self.assertIsNone(self.told(NOON, alert("a", NOON - 1, "person", zones=["gate_area"])))
+        self.assertEqual(self.told(NOON + 300, alert("a", NOON - 1, "person")), "a")
+
+    def test_passing_car_is_not_named_but_a_waiting_motorcycle_is_told(self):
+        self.assertEqual(n.labels(alert("a", 0, "person", "car", zones=["our_side"]), NOON), ["person"])
+        self.assertEqual(n.labels(alert("a", 0, "person", "motorcycle", zones=["gate_area", "gate_vehicle"]), NOON), ["motorcycle"])
+
     def test_text_has_link_and_recording(self):
-        m = n.notice(alert("x-1", 1000, "car", "person-verified"), "t", 1000)
+        m = n.notice(alert("x-1", 1000, "car", "person"), "t", 1000)
         self.assertEqual((m["title"], m["click"], m["priority"]), ("Pessoa e carro no portão", "http://portao.lan", 4))
         self.assertTrue(m["actions"][1]["url"].endswith("/review?id=x-1"))
 

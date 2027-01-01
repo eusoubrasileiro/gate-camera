@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # New detection settings go live only after the day and night recordings passed with them.
-if [ -z "${SKIP_EVAL:-}" ] && ! grep -q "$(sha256sum <config.yml | cut -d' ' -f1)" eval/baseline.json; then
-  echo "config.yml changed: run ACCEPT=1 eval/run.sh first (or SKIP_EVAL=1 in an emergency)" >&2; exit 1
+if [ -z "${SKIP_EVAL:-}" ] && ! grep -q "$(cat config.yml notify/gate-notify.py | sha256sum | cut -d' ' -f1)" eval/baseline.json; then
+  echo "config.yml or gate-notify.py changed: run ACCEPT=1 eval/run.sh first (or SKIP_EVAL=1 in an emergency)" >&2; exit 1
 fi
 host=${1:-orangepi5} dir=/mnt/work/frigate
 ssh "$host" "mountpoint -q /mnt/work && mkdir -p $dir/stack $dir/config $dir/media && test -f $dir/stack/.env" ||

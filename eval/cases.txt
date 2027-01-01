@@ -5,10 +5,13 @@ day-shadow             quiet      afternoon shadow on the driveway that looks li
 day-shed               quiet      shed on the left that looks like a person
 day-car-passes         quiet      car drives up the street
 day-car-passes-2       quiet      car passes while the gate is open and branches are on the ground
+day-motorcycle         notify     water delivery motorcycle waits in front of the gate
+day-across-street      quiet      person on the other side of the street, feet at 0.373 of the height
+day-across-street-2    quiet      person on the other side of the street, feet at 0.390
 day-person-at-gate     report     somebody near the gate for a moment: visitor or passer-by, not known
 day-car-stops          report     car turns around in front of the gate
 night-car-pauses       report     car pauses outside for about 6 s and drives on: visitor or not, not known
 night-person-dark      notify     person opens the gate in front of a car
 night-outside-dark     notify     person waits outside, almost no light
-night-outside-lit      notify     person waits outside, neighbour's light on
+night-outside-lit      notify     person waits outside, neighbour's light on (24 or 73 s by chance, with the same settings)
 night-car-passes       report     cars pass with headlights on the gate: should be quiet, but the same settings alert in some replays
