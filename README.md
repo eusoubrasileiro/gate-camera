@@ -16,6 +16,7 @@ decoding. A small nginx in front sends the start page to the live camera. Nothin
 | `config.yml` | camera, alert area, motion masks, how long recordings stay |
 | `front.conf` | start page goes to the live picture |
 | `notify/` | tells the phones that somebody is at the gate |
+| `eval/` | real day and night recordings that any change to `config.yml` must pass before `deploy.sh` accepts it |
 | `recover/` | brings everything back after a power cut, every minute, and warns the phone |
 | `watch/` | a second machine warns the phone when the Orange Pi itself is dead |
 | `deploy.sh` | copies the files to the Orange Pi and restarts |
@@ -27,6 +28,7 @@ Docker there must not start before the disk: `RequiresMountsFor=/mnt/work` in a 
 `NTFY_TOPIC=...` in `/etc/gate-recover.conf` (power cuts) and `/etc/gate-notify.conf` (visitors) on the Orange Pi, and the bare name in `~/uptime-gate/topic` on the
 second machine (`watch/install.sh`), both mode 600. Test the recovery with `recover/tests/recover-test.sh`.
 
+The recordings used by `eval/` show the family and the street, so they stay in `/mnt/work/frigate/eval` on the Orange Pi.
 If the camera is moved, redraw `gate_area` and the masks in `config.yml`.
 
 The earlier version of this repository, a recorder built on [Motion](https://motion-project.github.io), is in the git history.

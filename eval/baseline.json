@@ -1,0 +1,18 @@
+{
+ "config_sha256": "3b480c7cb0331e74d8c89e491425fb8d60beda10343685719821eaa24c7eee57",
+ "seconds": {
+  "day-person-arrives": 13,
+  "day-car-arrives": 48,
+  "day-shadow": null,
+  "day-shed": null,
+  "day-car-passes": null,
+  "day-car-passes-2": null,
+  "day-person-at-gate": 12,
+  "day-car-stops": 25,
+  "night-car-pauses": null,
+  "night-person-dark": 12,
+  "night-outside-dark": 6,
+  "night-outside-lit": 25,
+  "night-car-passes": null
+ }
+}
