@@ -20,5 +20,9 @@ class Judge(unittest.TestCase):
     def test_what_was_already_wrong_does_not_block(self):
         self.assertEqual(self.worse({"visitor": None, "shadow": 2, "unsure": 3}, {"visitor": None, "shadow": 2}), [])
 
+    def test_a_new_recording_must_be_right(self):
+        self.assertEqual(self.worse({"visitor": None, "shadow": 2, "unsure": 3}, {}), ["visitor", "shadow"])
+        self.assertEqual(self.worse({"visitor": 50, "shadow": None, "unsure": 3}, {}), [])
+
 
 unittest.main()

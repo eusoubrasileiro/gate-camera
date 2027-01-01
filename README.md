@@ -16,7 +16,7 @@ decoding. A small nginx in front sends the start page to the live camera. Nothin
 | `config.yml` | camera, alert area, motion masks, how long recordings stay |
 | `front.conf` | start page goes to the live picture |
 | `notify/` | tells the phones that somebody is at the gate |
-| `eval/` | real day and night recordings that any change to `config.yml` must pass before `deploy.sh` accepts it |
+| `eval/` | real day and night recordings that any change to `config.yml` or `gate-notify.py` must pass before `deploy.sh` accepts it |
 | `recover/` | brings everything back after a power cut, every minute, and warns the phone |
 | `watch/` | a second machine warns the phone when the Orange Pi itself is dead |
 | `deploy.sh` | copies the files to the Orange Pi and restarts |
